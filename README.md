@@ -6,11 +6,17 @@ Clean-architecture URL shortener with JWT auth.
 
 1. Create a `.env` from the example:
 
-```bash
-cp .env.example .env
+```powershell
+Copy-Item .env.example .env
 ```
 
-2. Start PostgreSQL and create the database (example):
+2. Start PostgreSQL (recommended: Docker):
+
+```powershell
+docker compose up -d
+```
+
+If you're not using Docker, ensure PostgreSQL is running and create the database:
 
 ```sql
 CREATE DATABASE url_shortener;
@@ -18,8 +24,8 @@ CREATE DATABASE url_shortener;
 
 3. Run the API:
 
-```bash
-go run ./cmd/api
+```powershell
+go run .\cmd\api
 ```
 
 GORM auto-migrates tables on startup.
