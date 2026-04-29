@@ -1,0 +1,13 @@
+.env
+.idea/
+.vscode/
+bin/
+dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
