@@ -1,0 +1,294 @@
+{
+  "info": {
+    "name": "URL Shortener (Gin + JWT + Postgres)",
+    "_postman_id": "0c2f979e-4f4e-4e78-99d2-8e8f1c7b0c1a",
+    "description": "Collection to test the URL Shortener service.\n\nFlow:\n1) Health\n2) Register\n3) Login (saves token)\n4) Shorten (saves shortCode + urlId)\n5) Stats\n6) Redirect (opens in browser)\n7) List URLs\n8) Get URL by ID\n9) Update URL\n10) Delete URL\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login (sets token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.expect(json).to.have.property('token');",
+                  "pm.environment.set('token', json.token);",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "URL",
+      "item": [
+        {
+          "name": "Shorten (sets shortCode + urlId)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.environment.get('token');",
+                  "if (!token) {",
+                  "  throw new Error('token is missing. Run Auth/Login first.');",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.expect(json).to.have.property('short_code');",
+                  "pm.expect(json).to.have.property('id');",
+                  "",
+                  "pm.environment.set('shortCode', json.short_code);",
+                  "pm.environment.set('urlId', String(json.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"original_url\": \"{{originalUrl}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/shorten",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shorten"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Stats (public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stats/{{shortCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats",
+                "{{shortCode}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Redirect (open in browser)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/{{shortCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "{{shortCode}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List my URLs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/urls",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "urls"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get URL by id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/urls/{{urlId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "urls",
+                "{{urlId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update URL by id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"original_url\": \"{{updatedOriginalUrl}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/urls/{{urlId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "urls",
+                "{{urlId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete URL by id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/urls/{{urlId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "urls",
+                "{{urlId}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+
