@@ -11,6 +11,7 @@ import (
 type URLRepository interface {
 	Create(url *models.URL) error
 	FindByShortCode(shortCode string) (*models.URL, error)
+	FindByID(id uint) (*models.URL, error)
 	ListByUserID(userID uint) ([]models.URL, error)
 	FindByIDForUser(id uint, userID uint) (*models.URL, error)
 	UpdateOriginalURL(id uint, userID uint, originalURL string) (*models.URL, error)
@@ -33,6 +34,17 @@ func (r *GormURLRepository) Create(url *models.URL) error {
 func (r *GormURLRepository) FindByShortCode(shortCode string) (*models.URL, error) {
 	var u models.URL
 	if err := r.db.Where("short_code = ?", shortCode).First(&u).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, ErrNotFound
+		}
+		return nil, err
+	}
+	return &u, nil
+}
+
+func (r *GormURLRepository) FindByID(id uint) (*models.URL, error) {
+	var u models.URL
+	if err := r.db.First(&u, id).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, ErrNotFound
 		}

@@ -10,6 +10,7 @@ import (
 type Handlers struct {
 	Auth   *handler.AuthHandler
 	URL    *handler.URLHandler
+	FavURL *handler.FavoriteURLHandler
 	Health *handler.HealthHandler
 }
 
@@ -30,6 +31,11 @@ func Register(r *gin.Engine, h Handlers, jwtSecret string) {
 		auth.GET("/urls/:id", h.URL.GetUserURL)
 		auth.PUT("/urls/:id", h.URL.UpdateUserURL)
 		auth.DELETE("/urls/:id", h.URL.DeleteUserURL)
+
+		// Favorites (for URLs)
+		auth.GET("/urls/favorites", h.FavURL.List)
+		auth.PUT("/urls/:id/favorites", h.FavURL.Add)
+		auth.DELETE("/urls/:id/favorites", h.FavURL.Remove)
 	}
 
 	// Redirect must be registered last to avoid shadowing more specific routes.

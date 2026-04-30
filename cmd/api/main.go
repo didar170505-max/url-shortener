@@ -24,18 +24,21 @@ func main() {
 		log.Fatalf("db error: %v", err)
 	}
 
-	if err := db.AutoMigrate(&models.User{}, &models.URL{}); err != nil {
+	if err := db.AutoMigrate(&models.User{}, &models.URL{}, &models.FavoriteURL{}); err != nil {
 		log.Fatalf("migration error: %v", err)
 	}
 
 	userRepo := repository.NewGormUserRepository(db)
 	urlRepo := repository.NewGormURLRepository(db)
+	favURLRepo := repository.NewGormFavoriteURLRepository(db)
 
 	authSvc := service.NewAuthService(userRepo, cfg.JWTSecret, cfg.JWTExpiresIn, cfg.PasswordBcryptCost)
 	urlSvc := service.NewURLService(urlRepo, cfg.BaseURL, cfg.ShortCodeLength, cfg.ShortCodeMaxTries)
+	favURLSvc := service.NewFavoriteURLService(favURLRepo, urlRepo)
 
 	authHandler := handler.NewAuthHandler(authSvc)
 	urlHandler := handler.NewURLHandler(urlSvc)
+	favURLHandler := handler.NewFavoriteURLHandler(favURLSvc)
 	healthHandler := handler.NewHealthHandler()
 
 	r := gin.New()
@@ -44,6 +47,7 @@ func main() {
 	routes.Register(r, routes.Handlers{
 		Auth:   authHandler,
 		URL:    urlHandler,
+		FavURL: favURLHandler,
 		Health: healthHandler,
 	}, cfg.JWTSecret)
 
